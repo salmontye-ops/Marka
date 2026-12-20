@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>صالون مراكش - نظام الحضور والانصراف</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'system-ui', '-apple-system', 'Segoe UI', 'Tahoma', 'sans-serif']
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0a0a0d',
+                            900: '#0f0f12',
+                            850: '#14141a',
+                            800: '#18181f',
+                            700: '#24242e'
+                        },
+                        gold: {
+                            300: '#f0d77b',
+                            400: '#e2c155',
+                            500: '#d4af37',
+                            600: '#b39026',
+                            700: '#8d6f18'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f0f12;
+            color: #f4f4f5;
+            font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .luxury-card {
+            background: linear-gradient(145deg, #18181f 0%, #131319 100%);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #e2c155 0%, #d4af37 50%, #b39026 100%);
+            color: #0f0f12;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .gold-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+        }
+        .gold-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .gold-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #f3e096 0%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .input-dark {
+            background-color: #0f0f12;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-dark:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+        }
+        video.camera-mirror {
+            transform: scaleX(-1);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c2c38;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.1));
+            color: #f0d77b;
+            border-color: rgba(212, 175, 55, 0.55);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-obsidian-900 text-zinc-100 flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Brand Header -->
+    <header class="w-full border-b border-gold-500/15 bg-obsidian-950/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-obsidian-950 shadow-lg shrink-0">
+                    <i class="fa-solid fa-scissors text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-black gold-text truncate leading-tight">صالون مراكش</h1>
+                    <p class="text-[11px] text-zinc-400 leading-tight">نظام الحضور والانصراف والسلف</p>
+                </div>
+            </div>
+
+            <div id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-500/10 border border-gold-500/25 text-gold-300 text-[11px] font-semibold shrink-0">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-gold-400"></span>
+                <span id="sync-label">جاري الاتصال...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 sm:py-7">
+
+        <!-- SECTION 1: LOGIN VIEW -->
+        <section id="view-login" class="max-w-md mx-auto space-y-5">
+            <div class="luxury-card rounded-3xl p-6 sm:p-7 space-y-6">
+                <div class="text-center space-y-1.5">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 mb-3">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-white">تسجيل الدخول</h2>
+                    <p class="text-xs text-zinc-400">اختر بوابة الموظفين أو لوحة الإدارة للمتابعة</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-obsidian-950 border border-white/10">
+                    <button type="button" id="role-tab-employee" onclick="switchLoginRole('employee')"
+                        class="py-2.5 rounded-xl text-sm font-bold transition-all tab-active border border-transparent flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user"></i>
+                        <span>موظف</span>
+                    </button>
+                    <button type="button" id="role-tab-manager" onclick="switchLoginRole('manager')"
+                        class="py-2.5 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>مدير / إدارة</span>
+                    </button>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label id="login-name-label" for="login-name" class="block text-xs font-bold text-zinc-300 mb-1.5">اسم الموظف</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-id-card text-gold-400/70 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="login-name" type="text" required autocomplete="off"
+                                placeholder="مثال: أشرف"
+                                class="input-dark w-full rounded-xl py-3 pr-10 pl-4 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-xs font-bold text-zinc-300 mb-1.5">كلمة المرور (PIN)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock text-gold-400/70 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="login-password" type="password" inputmode="text" required autocomplete="off"
+                                placeholder="أدخل كلمة المرور"
+                                class="input-dark w-full rounded-xl py-3 pr-10 pl-10 text-sm font-semibold">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-gold-400 p-1">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="login-error" class="hidden rounded-xl bg-red-500/15 border border-red-500/35 px-3.5 py-2.5 text-xs text-red-200 font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-400 shrink-0"></i>
+                        <span id="login-error-text"></span>
+                    </div>
+
+                    <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span id="login-submit-text">دخول بوابة الموظفين</span>
+                    </button>
+                </form>
+
+                <p class="text-[11px] text-center text-zinc-500 leading-relaxed">
+                    يدعم النظام الأرقام العربية والإنجليزية تلقائياً (مثل <span class="text-zinc-400 font-semibold">2005</span> أو <span class="text-zinc-400 font-semibold">٢٠٠٥</span>) وتوحيد الهمزات.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: EMPLOYEE PORTAL -->
+        <section id="view-employee" class="hidden max-w-xl mx-auto space-y-5">
+            <div class="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-zinc-400">مرحباً بك</p>
+                        <h2 id="emp-header-name" class="font-extrabold text-white text-sm sm:text-base truncate">—</h2>
+                    </div>
+                </div>
+                <button type="button" onclick="logout()"
+                    class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+
+            <div id="emp-shift-container" class="luxury-card rounded-3xl p-5 sm:p-6 text-center space-y-5"></div>
+            <div id="emp-advances-section" class="luxury-card rounded-3xl p-5 space-y-4"></div>
+        </section>
+
+        <!-- SECTION 3: MANAGEMENT / ADMIN PANEL -->
+        <section id="view-admin" class="hidden space-y-5">
+            <div class="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-300 shrink-0">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="admin-header-name" class="font-extrabold text-white text-sm sm:text-base">—</h2>
+                            <span id="admin-header-role" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">—</span>
+                        </div>
+                        <p id="admin-today-date" class="text-[11px] text-zinc-400">—</p>
+                    </div>
+                </div>
+                <button type="button" onclick="logout()"
+                    class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <button type="button" id="admin-tab-today" onclick="switchAdminTab('today')"
+                    class="tab-active py-2.5 px-3 rounded-xl border border-white/10 bg-obsidian-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <span>سجل اليوم</span>
+                </button>
+                <button type="button" id="admin-tab-employees" onclick="switchAdminTab('employees')"
+                    class="py-2.5 px-3 rounded-xl border border-white/10 bg-obsidian-800 text-zinc-300 hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-users"></i>
+                    <span>إدارة الموظفين</span>
+                </button>
+                <button type="button" id="admin-tab-advances" onclick="switchAdminTab('advances')"
+                    class="py-2.5 px-3 rounded-xl border border-white/10 bg-obsidian-800 text-zinc-300 hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                    <span>السلف</span>
+                </button>
+                <button type="button" id="admin-tab-location" onclick="switchAdminTab('location')"
+                    class="py-2.5 px-3 rounded-xl border border-white/10 bg-obsidian-800 text-zinc-300 hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>موقع الصالون</span>
+                </button>
+                <button type="button" id="admin-tab-managers" onclick="switchAdminTab('managers')"
+                    class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl border border-white/10 bg-obsidian-800 text-zinc-300 hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>إدارة المديرين</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: Today -->
+            <div id="admin-panel-today" class="space-y-4">
+                <div id="admin-today-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <div class="luxury-card rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-user text-gold-400"></i>
+                            <span>سجل الحضور والانصراف لليوم</span>
+                        </h3>
+                        <button type="button" onclick="renderAdminToday()" class="text-xs text-gold-300 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> تحديث
+                        </button>
+                    </div>
+                    <div id="admin-today-list" class="space-y-3"></div>
+                </div>
+
+                <div class="luxury-card rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-table-list text-gold-400"></i>
+                            <span>ملخص الحضور والانصراف بالدقيقة (اليوم)</span>
+                        </h3>
+                        <span class="text-[11px] text-zinc-400">مرتب حسب وقت الحضور</span>
+                    </div>
+                    <div class="overflow-x-auto -mx-1 px-1">
+                        <table class="w-full min-w-[760px] text-right border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-gold-500/30 text-gold-300 bg-obsidian-950/70">
+                                    <th class="py-3 px-3 font-extrabold rounded-tr-xl">الموظف</th>
+                                    <th class="py-3 px-3 font-extrabold">وقت الحضور</th>
+                                    <th class="py-3 px-3 font-extrabold">وقت الانصراف</th>
+                                    <th class="py-3 px-3 font-extrabold">المدة</th>
+                                    <th class="py-3 px-3 font-extrabold">المسافة (GPS)</th>
+                                    <th class="py-3 px-3 font-extrabold">الحالة</th>
+                                    <th class="py-3 px-3 font-extrabold rounded-tl-xl">المدير / ملاحظة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-today-table-body" class="divide-y divide-white/5"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Employees -->
+            <div id="admin-panel-employees" class="hidden space-y-4">
+                <div class="luxury-card rounded-3xl p-4 sm:p-5 space-y-4">
+                    <h3 id="emp-form-title" class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-gold-400"></i>
+                        <span>إضافة موظف جديد</span>
+                    </h3>
+                    <form id="employee-form" onsubmit="handleSaveEmployee(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="hidden" id="emp-edit-id">
+                        <input id="emp-name-input" type="text" required placeholder="اسم الموظف (مثال: أشرف)"
+                            class="input-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                        <input id="emp-pass-input" type="text" required placeholder="كلمة المرور (PIN)"
+                            class="input-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                        <div class="flex gap-2">
+                            <button type="submit" class="gold-btn flex-1 rounded-xl py-2.5 px-4 text-sm flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span id="emp-form-btn">حفظ</span>
+                            </button>
+                            <button type="button" id="emp-cancel-edit" onclick="resetEmployeeForm()" class="hidden px-3 rounded-xl bg-white/10 text-zinc-300 hover:text-white text-xs font-bold">
+                                إلغاء
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="luxury-card rounded-3xl p-4 sm:p-5 space-y-3">
+                    <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 pb-2 border-b border-white/10">
+                        <i class="fa-solid fa-users text-gold-400"></i>
+                        <span>قائمة الموظفين</span>
+                    </h3>
+                    <div id="admin-employees-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Advances -->
+            <div id="admin-panel-advances" class="hidden space-y-4">
+                <div id="admin-advances-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                <div class="luxury-card rounded-3xl p-4 sm:p-5 space-y-4">
+                    <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-gold-400"></i>
+                        <span>تسجيل سلفة جديدة لموظف</span>
+                    </h3>
+                    <form id="advance-form" onsubmit="handleSaveAdvance(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <select id="adv-emp-select" required class="input-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                            <option value="">اختر الموظف...</option>
+                        </select>
+                        <input id="adv-amount-input" type="text" inputmode="decimal" required placeholder="المبلغ (مثال: 500)"
+                            class="input-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                        <input id="adv-date-input" type="date" required
+                            class="input-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                        <input id="adv-note-input" type="text" placeholder="ملاحظة / سبب (اختياري)"
+                            class="input-dark rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                        <button type="submit" class="gold-btn sm:col-span-2 lg:col-span-4 rounded-xl py-3 px-4 text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                            <span>تسجيل السلفة</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="luxury-card rounded-3xl p-4 sm:p-5 space-y-3">
+                    <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 pb-2 border-b border-white/10">
+                        <i class="fa-solid fa-list-check text-gold-400"></i>
+                        <span>سلف الموظفين (مجمعة حسب الموظف)</span>
+                    </h3>
+                    <div id="admin-advances-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Location -->
+            <div id="admin-panel-location" class="hidden space-y-4">
+                <div class="luxury-card rounded-3xl p-5 space-y-5">
+                    <div class="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-white/10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
+                                <i class="fa-solid fa-location-crosshairs text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-sm sm:text-base">موقع الصالون (GPS)</h3>
+                                <p class="text-[11px] text-zinc-400">منع الموظفين من البصمة إلا عند تواجدهم داخل نطاق الصالون</p>
+                            </div>
+                        </div>
+                        <span id="loc-status-badge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-zinc-500/15 text-zinc-300 border border-white/10">غير مفعّل</span>
+                    </div>
+
+                    <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-obsidian-900 border border-white/10 cursor-pointer">
+                        <div>
+                            <p class="font-bold text-white text-sm">تفعيل التحقق من موقع الصالون</p>
+                            <p class="text-[11px] text-zinc-400">عند التفعيل، لن تفتح الكاميرا للموظف إلا إذا كان داخل المسافة
